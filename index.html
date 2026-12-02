@@ -20,7 +20,6 @@
       --surface: rgba(42, 6, 14, 0.85);
       --border-gold: rgba(245, 185, 66, 0.35);
       --success: #2ecc71;
-      --danger: #e74c3c;
     }
 
     * {
@@ -76,7 +75,6 @@
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--gold-light);
-      letter-spacing: 0.3px;
     }
 
     .logo-title span {
@@ -154,7 +152,6 @@
       gap: 8px;
     }
 
-    /* Wheel Section */
     .wheel-section {
       display: flex;
       flex-direction: column;
@@ -177,8 +174,6 @@
     .turn-step {
       font-size: 0.85rem;
       color: var(--gold-light);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
       font-weight: 600;
     }
 
@@ -186,7 +181,6 @@
       font-size: 1.5rem;
       font-weight: 800;
       color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
 
     .wheel-wrapper {
@@ -258,10 +252,6 @@
       box-shadow: 0 0 22px rgba(245, 185, 66, 0.8);
     }
 
-    .spin-center-btn:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
     .spin-center-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
@@ -293,7 +283,6 @@
       transform: none;
     }
 
-    /* Right Panels */
     .right-column {
       display: flex;
       flex-direction: column;
@@ -421,7 +410,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Punishments Manager */
     .add-punishment-form {
       display: flex;
       gap: 8px;
@@ -464,7 +452,6 @@
       background: rgba(231, 76, 60, 0.25);
     }
 
-    /* Results Table */
     .results-box {
       margin-top: 20px;
       width: 100%;
@@ -489,7 +476,6 @@
       background: rgba(0, 0, 0, 0.25);
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -580,11 +566,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: rgba(245, 185, 66, 0.4); border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -598,13 +579,12 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="soundToggleBtn" title="เปิด/ปิดเสียง">🔊 เสียง: เปิด</button>
-      <button class="icon-btn" id="resetRoundBtn" title="เริ่มรอบใหม่">🔄 รีเซ็ตรอบ</button>
+      <button class="icon-btn" id="soundToggleBtn" type="button" title="เปิด/ปิดเสียง">🔊 เสียง: เปิด</button>
+      <button class="icon-btn" id="resetRoundBtn" type="button" title="เริ่มรอบใหม่">🔄 รีเซ็ตรอบ</button>
     </div>
   </header>
 
   <main>
-    <!-- Left: Wheel & Results -->
     <section class="card wheel-section">
       <div class="turn-banner" id="turnBanner">
         <div class="turn-step" id="turnStepText">กำลังเตรียมสุ่ม • คนที่ 1 จาก 3</div>
@@ -614,15 +594,15 @@
       <div class="wheel-wrapper">
         <div class="wheel-pointer"></div>
         <canvas id="wheelCanvas" width="500" height="500"></canvas>
-        <button class="spin-center-btn" id="centerSpinBtn">หมุน!</button>
+        <button class="spin-center-btn" id="centerSpinBtn" type="button">หมุน!</button>
       </div>
 
-      <button class="main-spin-btn" id="mainSpinBtn">🎯 หมุนวงล้อให้ คนที่ 1</button>
+      <button class="main-spin-btn" id="mainSpinBtn" type="button">🎯 หมุนวงล้อให้ คนที่ 1</button>
 
       <div class="results-box" id="resultsBox" style="display: none;">
         <div class="card-header" style="margin-bottom: 8px;">
           <h2>📋 สรุปผลบทลงโทษรอบนี้</h2>
-          <button class="btn-sm" id="copyResultsBtn">📋 คัดลอกผล</button>
+          <button class="btn-sm" id="copyResultsBtn" type="button">📋 คัดลอกผล</button>
         </div>
         <table class="results-table">
           <thead>
@@ -637,35 +617,32 @@
       </div>
     </section>
 
-    <!-- Right: Player Count & Punishments -->
     <div class="right-column">
-      <!-- Players Card -->
       <section class="card">
         <div class="card-header">
           <h2>👥 จำนวนคนโดนลงโทษ (<span id="playerCountLabel">3</span> คน)</h2>
         </div>
 
         <div class="count-presets" id="presetContainer">
-          <button class="preset-btn" data-count="1">1 คน</button>
-          <button class="preset-btn" data-count="2">2 คน</button>
-          <button class="preset-btn active" data-count="3">3 คน</button>
-          <button class="preset-btn" data-count="4">4 คน</button>
-          <button class="preset-btn" data-count="5">5 คน</button>
+          <button class="preset-btn" type="button" data-count="1">1 คน</button>
+          <button class="preset-btn" type="button" data-count="2">2 คน</button>
+          <button class="preset-btn active" type="button" data-count="3">3 คน</button>
+          <button class="preset-btn" type="button" data-count="4">4 คน</button>
+          <button class="preset-btn" type="button" data-count="5">5 คน</button>
         </div>
 
         <div class="custom-count-row">
           <input type="number" id="customCountInput" min="1" max="50" placeholder="กำหนดจำนวนคนเอง (1-50)..." />
-          <button class="btn-sm" id="applyCountBtn">ตั้งจำนวน</button>
+          <button class="btn-sm" id="applyCountBtn" type="button">ตั้งจำนวน</button>
         </div>
 
         <div class="player-list" id="playerList"></div>
       </section>
 
-      <!-- Punishments Card -->
       <section class="card">
         <div class="card-header">
           <h2>⚡ รายการบทลงโทษ (<span id="punishmentCountLabel">0</span>)</h2>
-          <button class="btn-sm" id="restoreDefaultBtn" title="คืนค่าบทลงโทษเริ่มต้น">คืนค่าเริ่มต้น</button>
+          <button class="btn-sm" id="restoreDefaultBtn" type="button" title="คืนค่าบทลงโทษเริ่มต้น">คืนค่าเริ่มต้น</button>
         </div>
 
         <form class="add-punishment-form" id="addPunishmentForm">
@@ -678,15 +655,14 @@
     </div>
   </main>
 
-  <!-- Result Popup Modal -->
   <div class="modal-overlay" id="resultModal">
     <div class="modal-card">
       <div class="modal-badge" id="modalProgressBadge">คนที่ 1 / 3</div>
       <div class="modal-player" id="modalPlayerName">คนที่ 1 โดนบทลงโทษ!</div>
       <div class="modal-result-box" id="modalPunishmentText">เต้นไก่ย่าง 10 วินาที</div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="rerollBtn">🔄 สุ่มใหม่ให้คนนี้</button>
-        <button class="modal-btn-primary" id="nextPlayerBtn">คนถัดไป ➡️</button>
+        <button class="modal-btn-secondary" id="rerollBtn" type="button">🔄 สุ่มใหม่ให้คนนี้</button>
+        <button class="modal-btn-primary" id="nextPlayerBtn" type="button">คนถัดไป ➡️</button>
       </div>
     </div>
   </div>
@@ -708,17 +684,20 @@
       "#731126", "#b37412", "#470916", "#d49622"
     ];
 
-    // State
-    let punishments = JSON.parse(localStorage.getItem("camp_punishments")) || [...DEFAULT_PUNISHMENTS];
+    let punishments = [...DEFAULT_PUNISHMENTS];
+    try {
+      const saved = JSON.parse(localStorage.getItem("camp_punishments"));
+      if (Array.isArray(saved) && saved.length > 0) punishments = saved;
+    } catch (e) {}
+
     let players = ["คนที่ 1", "คนที่ 2", "คนที่ 3"];
-    let results = []; // { playerIndex, name, punishment }
+    let results = [];
     let currentTurnIndex = 0;
     let currentRotation = 0;
     let isSpinning = false;
     let soundEnabled = true;
     let audioCtx = null;
 
-    // Elements
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
     const centerSpinBtn = document.getElementById("centerSpinBtn");
@@ -732,7 +711,6 @@
     const resultsBox = document.getElementById("resultsBox");
     const resultsTableBody = document.getElementById("resultsTableBody");
 
-    // Modal Elements
     const resultModal = document.getElementById("resultModal");
     const modalProgressBadge = document.getElementById("modalProgressBadge");
     const modalPlayerName = document.getElementById("modalPlayerName");
@@ -740,7 +718,6 @@
     const nextPlayerBtn = document.getElementById("nextPlayerBtn");
     const rerollBtn = document.getElementById("rerollBtn");
 
-    // Sound Synthesizer (Web Audio API - No external audio files needed)
     function playTickSound() {
       if (!soundEnabled) return;
       try {
@@ -781,7 +758,6 @@
       } catch (e) {}
     }
 
-    // Draw Wheel
     function drawWheel() {
       const size = canvas.width;
       const center = size / 2;
@@ -806,7 +782,6 @@
         const startAngle = currentRotation + i * sliceAngle;
         const endAngle = startAngle + sliceAngle;
 
-        // Slice fill
         ctx.beginPath();
         ctx.moveTo(center, center);
         ctx.arc(center, center, radius, startAngle, endAngle);
@@ -814,12 +789,10 @@
         ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
         ctx.fill();
 
-        // Slice border
         ctx.lineWidth = 2;
         ctx.strokeStyle = "rgba(255, 224, 138, 0.45)";
         ctx.stroke();
 
-        // Text
         ctx.save();
         ctx.translate(center, center);
         ctx.rotate(startAngle + sliceAngle / 2);
@@ -834,7 +807,6 @@
       });
     }
 
-    // Spin Logic
     function spinWheel() {
       if (isSpinning) return;
       if (punishments.length === 0) {
@@ -850,7 +822,7 @@
       centerSpinBtn.disabled = true;
       mainSpinBtn.disabled = true;
 
-      const spinDuration = 4200; // ms
+      const spinDuration = 4200;
       const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
       const randomOffset = Math.random() * 2 * Math.PI;
       const targetRotation = currentRotation + extraSpins + randomOffset;
@@ -863,12 +835,10 @@
       function animate(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / spinDuration, 1);
-        // Ease out cubic/quart
         const ease = 1 - Math.pow(1 - progress, 4);
         currentRotation = startRotation + (targetRotation - startRotation) * ease;
         drawWheel();
 
-        // Tick sound on slice change
         const pointerAngle = (1.5 * Math.PI - (currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const currentSlice = Math.floor(pointerAngle / sliceAngle) % punishments.length;
         if (currentSlice !== lastSliceIndex) {
@@ -894,7 +864,6 @@
       const chosenPunishment = punishments[winningIndex];
       const playerName = players[currentTurnIndex];
 
-      // Save or update result for current player
       const existingIdx = results.findIndex(r => r.playerIndex === currentTurnIndex);
       if (existingIdx >= 0) {
         results[existingIdx].punishment = chosenPunishment;
@@ -909,7 +878,6 @@
       renderPlayers();
       renderResultsTable();
 
-      // Show Modal
       modalProgressBadge.textContent = `คนที่ ${currentTurnIndex + 1} จาก ${players.length}`;
       modalPlayerName.textContent = `🎯 ${playerName} โดนบทลงโทษ!`;
       modalPunishmentText.textContent = chosenPunishment;
@@ -923,7 +891,6 @@
       resultModal.classList.add("show");
     }
 
-    // Modal Actions
     nextPlayerBtn.addEventListener("click", () => {
       resultModal.classList.remove("show");
       currentTurnIndex++;
@@ -936,9 +903,8 @@
       spinWheel();
     });
 
-    // Player Count & Names Management
     function setPlayerCount(count) {
-      const validCount = Math.max(1, Math.min(50, parseInt(count) || 1));
+      const validCount = Math.max(1, Math.min(50, parseInt(count, 10) || 1));
       const newPlayers = [];
       for (let i = 0; i < validCount; i++) {
         newPlayers.push(players[i] || `คนที่ ${i + 1}`);
@@ -950,7 +916,7 @@
       }
 
       document.querySelectorAll(".preset-btn").forEach(btn => {
-        btn.classList.toggle("active", parseInt(btn.dataset.count) === validCount);
+        btn.classList.toggle("active", parseInt(btn.dataset.count, 10) === validCount);
       });
 
       playerCountLabel.textContent = validCount;
@@ -1031,9 +997,10 @@
         });
     }
 
-    // Punishments Management
     function savePunishments() {
-      localStorage.setItem("camp_punishments", JSON.stringify(punishments));
+      try {
+        localStorage.setItem("camp_punishments", JSON.stringify(punishments));
+      } catch (e) {}
       renderPunishments();
       drawWheel();
     }
@@ -1046,7 +1013,7 @@
         div.className = "punishment-row";
         div.innerHTML = `
           <span>${escapeHtml(item)}</span>
-          <button class="del-btn" title="ลบบทลงโทษนี้" data-idx="${index}">✕</button>
+          <button class="del-btn" type="button" title="ลบบทลงโทษนี้" data-idx="${index}">✕</button>
         `;
         div.querySelector(".del-btn").addEventListener("click", () => {
           punishments.splice(index, 1);
@@ -1062,7 +1029,6 @@
       return div.innerHTML;
     }
 
-    // Event Listeners
     centerSpinBtn.addEventListener("click", spinWheel);
     mainSpinBtn.addEventListener("click", spinWheel);
 
@@ -1113,13 +1079,11 @@
       results.forEach((r, i) => {
         lines.push(`${i + 1}. ${r.name} -> ${r.punishment}`);
       });
-      navigator.clipboard.writeText(lines.join("
-")).then(() => {
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
         alert("คัดลอกสรุปผลลงคลิปบอร์ดแล้ว!");
       });
     });
 
-    // Init
     renderPunishments();
     setPlayerCount(3);
     drawWheel();
