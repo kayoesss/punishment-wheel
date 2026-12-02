@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>วงล้อสุ่มบทลงโทษ (Punishment Spin Wheel)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson-dark: #3a0812;
+      --crimson: #6b0f22;
+      --crimson-light: #8f1630;
+      --gold: #f5b942;
+      --gold-light: #ffe08a;
+      --gold-dark: #c98a18;
+      --cream: #fffaf0;
+      --cream-muted: #f3e6d3;
+      --surface: rgba(42, 6, 14, 0.85);
+      --border-gold: rgba(245, 185, 66, 0.35);
+      --success: #2ecc71;
+      --danger: #e74c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #5e0d1e 0%, #2a040c 65%, #170206 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: rgba(23, 2, 6, 0.6);
+      border-bottom: 1px solid var(--border-gold);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--crimson-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(245, 185, 66, 0.3);
+    }
+
+    .logo-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.3px;
+    }
+
+    .logo-title span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--cream-muted);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 250, 240, 0.08);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(245, 185, 66, 0.2);
+      transform: translateY(-1px);
+    }
+
+    main {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.18);
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Wheel Section */
+    .wheel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .turn-banner {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(143, 22, 48, 0.7), rgba(201, 138, 24, 0.35), rgba(143, 22, 48, 0.7));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .turn-step {
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .turn-player-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      margin: 8px auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 34px solid var(--gold);
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+      z-index: 15;
+    }
+
+    .wheel-pointer::after {
+      content: '';
+      position: absolute;
+      top: -34px;
+      left: -10px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 20px solid #fff7d6;
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px var(--gold-dark), 0 0 0 12px rgba(245, 185, 66, 0.25), 0 16px 40px rgba(0, 0, 0, 0.7);
+      background: var(--crimson-dark);
+    }
+
+    .spin-center-btn {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe699, var(--gold), var(--gold-dark));
+      border: 4px solid var(--crimson-dark);
+      color: var(--crimson-dark);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      z-index: 10;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spin-center-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.8);
+    }
+
+    .spin-center-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .spin-center-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .main-spin-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold) 0%, #e09b19 100%);
+      color: var(--crimson-dark);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 185, 66, 0.35);
+      transition: all 0.2s;
+    }
+
+    .main-spin-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(245, 185, 66, 0.5);
+    }
+
+    .main-spin-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Right Panels */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .count-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 52px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn.active, .preset-btn:hover {
+      background: var(--gold);
+      color: var(--crimson-dark);
+      border-color: var(--gold);
+    }
+
+    .custom-count-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"], input[type="number"] {
+      background: rgba(18, 2, 6, 0.65);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--cream);
+      font-size: 0.95rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.2);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: rgba(245, 185, 66, 0.18);
+      color: var(--gold-light);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-sm:hover {
+      background: var(--gold);
+      color: var(--crimson-dark);
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+
+    .player-item.current {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.14);
+    }
+
+    .player-item.done {
+      opacity: 0.75;
+    }
+
+    .player-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--crimson-light);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-item.done .player-num {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .player-status {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      white-space: nowrap;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Punishments Manager */
+    .add-punishment-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .punishment-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .punishment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--gold);
+      font-size: 0.92rem;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #ff8080;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .del-btn:hover {
+      background: rgba(231, 76, 60, 0.25);
+    }
+
+    /* Results Table */
+    .results-box {
+      margin-top: 20px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    .results-table th, .results-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.18);
+    }
+
+    .results-table th {
+      color: var(--gold);
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 1, 3, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #4e0b19 0%, #24040b 100%);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(245, 185, 66, 0.25);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: rgba(245, 185, 66, 0.2);
+      color: var(--gold-light);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .modal-player {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .modal-result-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--gold);
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin: 14px 0 22px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn-primary {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), #dfa01e);
+      color: var(--crimson-dark);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-btn-secondary {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 185, 66, 0.4); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-title">
+      <div class="logo-badge">🎡</div>
+      <div>
+        <h1>วงล้อสุ่มบทลงโทษ</h1>
+        <span>ตอบไม่ผ่านเกณฑ์ ต้องโดนทุกคน สุ่มทีละคน!</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="soundToggleBtn" title="เปิด/ปิดเสียง">🔊 เสียง: เปิด</button>
+      <button class="icon-btn" id="resetRoundBtn" title="เริ่มรอบใหม่">🔄 รีเซ็ตรอบ</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Wheel & Results -->
+    <section class="card wheel-section">
+      <div class="turn-banner" id="turnBanner">
+        <div class="turn-step" id="turnStepText">กำลังเตรียมสุ่ม • คนที่ 1 จาก 3</div>
+        <div class="turn-player-name" id="currentPlayerDisplay">คนที่ 1</div>
+      </div>
+
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+        <button class="spin-center-btn" id="centerSpinBtn">หมุน!</button>
+      </div>
+
+      <button class="main-spin-btn" id="mainSpinBtn">🎯 หมุนวงล้อให้ คนที่ 1</button>
+
+      <div class="results-box" id="resultsBox" style="display: none;">
+        <div class="card-header" style="margin-bottom: 8px;">
+          <h2>📋 สรุปผลบทลงโทษรอบนี้</h2>
+          <button class="btn-sm" id="copyResultsBtn">📋 คัดลอกผล</button>
+        </div>
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">ลำดับ</th>
+              <th>ชื่อผู้โดนลงโทษ</th>
+              <th>บทลงโทษที่ได้รับ</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Right: Player Count & Punishments -->
+    <div class="right-column">
+      <!-- Players Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>👥 จำนวนคนโดนลงโทษ (<span id="playerCountLabel">3</span> คน)</h2>
+        </div>
+
+        <div class="count-presets" id="presetContainer">
+          <button class="preset-btn" data-count="1">1 คน</button>
+          <button class="preset-btn" data-count="2">2 คน</button>
+          <button class="preset-btn active" data-count="3">3 คน</button>
+          <button class="preset-btn" data-count="4">4 คน</button>
+          <button class="preset-btn" data-count="5">5 คน</button>
+        </div>
+
+        <div class="custom-count-row">
+          <input type="number" id="customCountInput" min="1" max="50" placeholder="กำหนดจำนวนคนเอง (1-50)..." />
+          <button class="btn-sm" id="applyCountBtn">ตั้งจำนวน</button>
+        </div>
+
+        <div class="player-list" id="playerList"></div>
+      </section>
+
+      <!-- Punishments Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>⚡ รายการบทลงโทษ (<span id="punishmentCountLabel">0</span>)</h2>
+          <button class="btn-sm" id="restoreDefaultBtn" title="คืนค่าบทลงโทษเริ่มต้น">คืนค่าเริ่มต้น</button>
+        </div>
+
+        <form class="add-punishment-form" id="addPunishmentForm">
+          <input type="text" id="newPunishmentInput" placeholder="พิมพ์เพิ่มบทลงโทษใหม่ที่นี่..." maxlength="60" required />
+          <button type="submit" class="btn-sm">+ เพิ่ม</button>
+        </form>
+
+        <div class="punishment-tags" id="punishmentList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Result Popup Modal -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-card">
+      <div class="modal-badge" id="modalProgressBadge">คนที่ 1 / 3</div>
+      <div class="modal-player" id="modalPlayerName">คนที่ 1 โดนบทลงโทษ!</div>
+      <div class="modal-result-box" id="modalPunishmentText">เต้นไก่ย่าง 10 วินาที</div>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="rerollBtn">🔄 สุ่มใหม่ให้คนนี้</button>
+        <button class="modal-btn-primary" id="nextPlayerBtn">คนถัดไป ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PUNISHMENTS = [
+      "เต้นท่าไก่ย่าง 10 วินาที 🐔",
+      "ทำหน้าตลกค้างไว้ 5 วินาที 🤪",
+      "พูดชมเพื่อนข้างๆ 3 อย่าง 💖",
+      "ลุกนั่ง 10 ครั้ง 💪",
+      "ร้องเพลงท่อนฮุค 1 ท่อน 🎤",
+      "ทำเสียงสัตว์ 1 ชนิดให้เหมือนที่สุด 🐶",
+      "บอกความลับเรื่องตลกของตัวเอง 1 เรื่อง 🤭",
+      "โพสท่าซุปเปอร์ฮีโร่ค้างไว้ 5 วิ 🦸"
+    ];
+
+    const WHEEL_COLORS = [
+      "#8f1630", "#c98a18", "#590d1d", "#e0a938",
+      "#731126", "#b37412", "#470916", "#d49622"
+    ];
+
+    // State
+    let punishments = JSON.parse(localStorage.getItem("camp_punishments")) || [...DEFAULT_PUNISHMENTS];
+    let players = ["คนที่ 1", "คนที่ 2", "คนที่ 3"];
+    let results = []; // { playerIndex, name, punishment }
+    let currentTurnIndex = 0;
+    let currentRotation = 0;
+    let isSpinning = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Elements
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const centerSpinBtn = document.getElementById("centerSpinBtn");
+    const mainSpinBtn = document.getElementById("mainSpinBtn");
+    const turnStepText = document.getElementById("turnStepText");
+    const currentPlayerDisplay = document.getElementById("currentPlayerDisplay");
+    const playerListEl = document.getElementById("playerList");
+    const playerCountLabel = document.getElementById("playerCountLabel");
+    const punishmentListEl = document.getElementById("punishmentList");
+    const punishmentCountLabel = document.getElementById("punishmentCountLabel");
+    const resultsBox = document.getElementById("resultsBox");
+    const resultsTableBody = document.getElementById("resultsTableBody");
+
+    // Modal Elements
+    const resultModal = document.getElementById("resultModal");
+    const modalProgressBadge = document.getElementById("modalProgressBadge");
+    const modalPlayerName = document.getElementById("modalPlayerName");
+    const modalPunishmentText = document.getElementById("modalPunishmentText");
+    const nextPlayerBtn = document.getElementById("nextPlayerBtn");
+    const rerollBtn = document.getElementById("rerollBtn");
+
+    // Sound Synthesizer (Web Audio API - No external audio files needed)
+    function playTickSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.045);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.09);
+          osc.stop(audioCtx.currentTime + idx * 0.09 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    // Draw Wheel
+    function drawWheel() {
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 10;
+      ctx.clearRect(0, 0, size, size);
+
+      if (punishments.length === 0) {
+        ctx.fillStyle = "#3a0812";
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffe08a";
+        ctx.font = "600 22px Prompt";
+        ctx.textAlign = "center";
+        ctx.fillText("กรุณาเพิ่มบทลงโทษอย่างน้อย 1 ข้อ", center, center);
+        return;
+      }
+
+      const sliceAngle = (2 * Math.PI) / punishments.length;
+
+      punishments.forEach((text, i) => {
+        const startAngle = currentRotation + i * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        // Slice fill
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+
+        // Slice border
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 224, 138, 0.45)";
+        ctx.stroke();
+
+        // Text
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fffaf0";
+        ctx.font = punishments.length > 10 ? "600 15px Prompt" : "600 18px Prompt";
+
+        const maxLen = punishments.length > 10 ? 16 : 20;
+        const label = text.length > maxLen ? text.slice(0, maxLen) + "…" : text;
+        ctx.fillText(label, radius - 26, 6);
+        ctx.restore();
+      });
+    }
+
+    // Spin Logic
+    function spinWheel() {
+      if (isSpinning) return;
+      if (punishments.length === 0) {
+        alert("กรุณาเพิ่มบทลงโทษอย่างน้อย 1 รายการก่อนหมุนครับ!");
+        return;
+      }
+      if (currentTurnIndex >= players.length) {
+        alert("สุ่มครบทุกคนแล้ว! กดปุ่ม 'รีเซ็ตรอบ' หากต้องการเริ่มสุ่มใหม่ครับ");
+        return;
+      }
+
+      isSpinning = true;
+      centerSpinBtn.disabled = true;
+      mainSpinBtn.disabled = true;
+
+      const spinDuration = 4200; // ms
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+      const randomOffset = Math.random() * 2 * Math.PI;
+      const targetRotation = currentRotation + extraSpins + randomOffset;
+
+      const startRotation = currentRotation;
+      const startTime = performance.now();
+      const sliceAngle = (2 * Math.PI) / punishments.length;
+      let lastSliceIndex = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        // Ease out cubic/quart
+        const ease = 1 - Math.pow(1 - progress, 4);
+        currentRotation = startRotation + (targetRotation - startRotation) * ease;
+        drawWheel();
+
+        // Tick sound on slice change
+        const pointerAngle = (1.5 * Math.PI - (currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const currentSlice = Math.floor(pointerAngle / sliceAngle) % punishments.length;
+        if (currentSlice !== lastSliceIndex) {
+          playTickSound();
+          lastSliceIndex = currentSlice;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          currentRotation = targetRotation % (2 * Math.PI);
+          drawWheel();
+          handleSpinComplete(currentSlice);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function handleSpinComplete(winningIndex) {
+      playWinSound();
+      const chosenPunishment = punishments[winningIndex];
+      const playerName = players[currentTurnIndex];
+
+      // Save or update result for current player
+      const existingIdx = results.findIndex(r => r.playerIndex === currentTurnIndex);
+      if (existingIdx >= 0) {
+        results[existingIdx].punishment = chosenPunishment;
+      } else {
+        results.push({
+          playerIndex: currentTurnIndex,
+          name: playerName,
+          punishment: chosenPunishment
+        });
+      }
+
+      renderPlayers();
+      renderResultsTable();
+
+      // Show Modal
+      modalProgressBadge.textContent = `คนที่ ${currentTurnIndex + 1} จาก ${players.length}`;
+      modalPlayerName.textContent = `🎯 ${playerName} โดนบทลงโทษ!`;
+      modalPunishmentText.textContent = chosenPunishment;
+
+      if (currentTurnIndex + 1 < players.length) {
+        nextPlayerBtn.textContent = `คนถัดไป (${players[currentTurnIndex + 1]}) ➡️`;
+      } else {
+        nextPlayerBtn.textContent = "✅ ดูสรุปผลทั้งหมด";
+      }
+
+      resultModal.classList.add("show");
+    }
+
+    // Modal Actions
+    nextPlayerBtn.addEventListener("click", () => {
+      resultModal.classList.remove("show");
+      currentTurnIndex++;
+      updateTurnUI();
+      renderPlayers();
+    });
+
+    rerollBtn.addEventListener("click", () => {
+      resultModal.classList.remove("show");
+      spinWheel();
+    });
+
+    // Player Count & Names Management
+    function setPlayerCount(count) {
+      const validCount = Math.max(1, Math.min(50, parseInt(count) || 1));
+      const newPlayers = [];
+      for (let i = 0; i < validCount; i++) {
+        newPlayers.push(players[i] || `คนที่ ${i + 1}`);
+      }
+      players = newPlayers;
+      results = results.filter(r => r.playerIndex < validCount);
+      if (currentTurnIndex >= validCount) {
+        currentTurnIndex = Math.max(0, results.length);
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.dataset.count) === validCount);
+      });
+
+      playerCountLabel.textContent = validCount;
+      renderPlayers();
+      updateTurnUI();
+      renderResultsTable();
+    }
+
+    function renderPlayers() {
+      playerListEl.innerHTML = "";
+      players.forEach((name, idx) => {
+        const res = results.find(r => r.playerIndex === idx);
+        const isCurrent = idx === currentTurnIndex && currentTurnIndex < players.length;
+
+        const row = document.createElement("div");
+        row.className = `player-item ${isCurrent ? "current" : ""} ${res ? "done" : ""}`;
+
+        const numBadge = document.createElement("div");
+        numBadge.className = "player-num";
+        numBadge.textContent = res ? "✓" : idx + 1;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = name;
+        input.placeholder = `ชื่อคนที่ ${idx + 1}`;
+        input.addEventListener("input", (e) => {
+          players[idx] = e.target.value.trim() || `คนที่ ${idx + 1}`;
+          if (res) res.name = players[idx];
+          updateTurnUI();
+          renderResultsTable();
+        });
+
+        const status = document.createElement("div");
+        status.className = "player-status";
+        status.textContent = res ? res.punishment : (isCurrent ? "กำลังสุ่ม..." : "รอคิว");
+
+        row.appendChild(numBadge);
+        row.appendChild(input);
+        row.appendChild(status);
+        playerListEl.appendChild(row);
+      });
+    }
+
+    function updateTurnUI() {
+      if (currentTurnIndex < players.length) {
+        const name = players[currentTurnIndex];
+        turnStepText.textContent = `กำลังสุ่ม • คนที่ ${currentTurnIndex + 1} จาก ${players.length}`;
+        currentPlayerDisplay.textContent = name;
+        mainSpinBtn.disabled = false;
+        centerSpinBtn.disabled = false;
+        mainSpinBtn.textContent = `🎯 หมุนวงล้อให้ ${name}`;
+      } else {
+        turnStepText.textContent = `เสร็จสิ้นครบทั้ง ${players.length} คนแล้ว!`;
+        currentPlayerDisplay.textContent = "🎉 ครบทุกคนแล้ว";
+        mainSpinBtn.disabled = true;
+        centerSpinBtn.disabled = true;
+        mainSpinBtn.textContent = "✅ สุ่มครบทุกคนแล้ว (กดรีเซ็ตรอบเพื่อเล่นใหม่)";
+      }
+    }
+
+    function renderResultsTable() {
+      if (results.length === 0) {
+        resultsBox.style.display = "none";
+        return;
+      }
+      resultsBox.style.display = "block";
+      resultsTableBody.innerHTML = "";
+      results
+        .sort((a, b) => a.playerIndex - b.playerIndex)
+        .forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.playerIndex + 1}</td>
+            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td style="color: var(--gold-light);">${escapeHtml(item.punishment)}</td>
+          `;
+          resultsTableBody.appendChild(tr);
+        });
+    }
+
+    // Punishments Management
+    function savePunishments() {
+      localStorage.setItem("camp_punishments", JSON.stringify(punishments));
+      renderPunishments();
+      drawWheel();
+    }
+
+    function renderPunishments() {
+      punishmentCountLabel.textContent = punishments.length;
+      punishmentListEl.innerHTML = "";
+      punishments.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "punishment-row";
+        div.innerHTML = `
+          <span>${escapeHtml(item)}</span>
+          <button class="del-btn" title="ลบบทลงโทษนี้" data-idx="${index}">✕</button>
+        `;
+        div.querySelector(".del-btn").addEventListener("click", () => {
+          punishments.splice(index, 1);
+          savePunishments();
+        });
+        punishmentListEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Event Listeners
+    centerSpinBtn.addEventListener("click", spinWheel);
+    mainSpinBtn.addEventListener("click", spinWheel);
+
+    document.getElementById("presetContainer").addEventListener("click", (e) => {
+      if (e.target.classList.contains("preset-btn")) {
+        setPlayerCount(e.target.dataset.count);
+      }
+    });
+
+    document.getElementById("applyCountBtn").addEventListener("click", () => {
+      const val = document.getElementById("customCountInput").value;
+      if (val) setPlayerCount(val);
+    });
+
+    document.getElementById("addPunishmentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newPunishmentInput");
+      const text = input.value.trim();
+      if (text) {
+        punishments.push(text);
+        input.value = "";
+        savePunishments();
+      }
+    });
+
+    document.getElementById("restoreDefaultBtn").addEventListener("click", () => {
+      if (confirm("ต้องการคืนค่ารายการบทลงโทษเริ่มต้นใช่ไหม?")) {
+        punishments = [...DEFAULT_PUNISHMENTS];
+        savePunishments();
+      }
+    });
+
+    document.getElementById("resetRoundBtn").addEventListener("click", () => {
+      results = [];
+      currentTurnIndex = 0;
+      renderPlayers();
+      updateTurnUI();
+      renderResultsTable();
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 เสียง: เปิด" : "🔇 เสียง: ปิด";
+    });
+
+    document.getElementById("copyResultsBtn").addEventListener("click", () => {
+      const lines = ["🎡 สรุปผลวงล้อสุ่มบทลงโทษ:"];
+      results.forEach((r, i) => {
+        lines.push(`${i + 1}. ${r.name} -> ${r.punishment}`);
+      });
+      navigator.clipboard.writeText(lines.join("
+")).then(() => {
+        alert("คัดลอกสรุปผลลงคลิปบอร์ดแล้ว!");
+      });
+    });
+
+    // Init
+    renderPunishments();
+    setPlayerCount(3);
+    drawWheel();
+  </script>
+</body>
+</html>
